@@ -141,6 +141,29 @@ export function openOrDownloadBlob(blob: Blob, filename: string, mimeType?: stri
 }
 
 /**
+ * 根据文件名和 MIME 类型获取文件扩展名
+ */
+export function getFileExtension(filename: string, mimeType?: string): string {
+  const lastDot = filename.lastIndexOf('.');
+  if (lastDot > 0) {
+    return filename.substring(lastDot);
+  }
+  // 如果没有扩展名，根据 MIME 类型推断
+  if (mimeType) {
+    const mimeToExt: Record<string, string> = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/gif': '.gif',
+      'application/pdf': '.pdf',
+      'text/plain': '.txt',
+      'application/json': '.json',
+    };
+    return mimeToExt[mimeType] || '';
+  }
+  return '';
+}
+
+/**
  * 使用 File System Access API 保存文件（让用户选择保存位置）
  * 如果浏览器不支持，则回退到普通下载
  */
@@ -148,27 +171,6 @@ export async function saveFileWithPicker(blob: Blob, filename: string, mimeType?
   // 检查浏览器是否支持 File System Access API
   if ('showSaveFilePicker' in window) {
     try {
-      // 根据文件类型确定扩展名
-      const getFileExtension = (filename: string, mimeType?: string): string => {
-        const lastDot = filename.lastIndexOf('.');
-        if (lastDot > 0) {
-          return filename.substring(lastDot);
-        }
-        // 如果没有扩展名，根据 MIME 类型推断
-        if (mimeType) {
-          const mimeToExt: Record<string, string> = {
-            'image/jpeg': '.jpg',
-            'image/png': '.png',
-            'image/gif': '.gif',
-            'application/pdf': '.pdf',
-            'text/plain': '.txt',
-            'application/json': '.json',
-          };
-          return mimeToExt[mimeType] || '';
-        }
-        return '';
-      };
-
       const extension = getFileExtension(filename, mimeType || blob.type);
       const pickerOptions: any = {
         suggestedName: filename,

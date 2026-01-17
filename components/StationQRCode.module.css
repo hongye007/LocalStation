@@ -7,97 +7,105 @@
   display: inline-block;
 }
 
-.qrCodeWrapper::before {
-  content: '';
+.backdrop {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.3);
-  opacity: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 2147483646;
+  animation: fadeIn 0.3s ease;
   pointer-events: none;
-  transition: opacity 0.3s ease;
-  z-index: 999;
-}
-
-.qrCodeWrapper:hover::before {
-  opacity: 1;
 }
 
 .qrCode {
   width: 80px;
   height: 80px;
   position: relative;
-  transition: opacity 0.3s ease;
+  transition: all 0.3s ease;
   cursor: pointer;
-  z-index: 1;
-}
-
-.qrCodeWrapper:hover .qrCode {
-  opacity: 0;
 }
 
 .qrCodeEnlarged {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(2.5);
+  top: 50vh;
+  left: 50vw;
   width: 80px;
   height: 80px;
-  opacity: 0;
+  margin: 0;
+  padding: 0;
   pointer-events: none;
-  z-index: 1000;
-  transition: opacity 0.3s ease;
-}
-
-.qrCodeWrapper:hover .qrCodeEnlarged {
-  opacity: 1;
+  z-index: 2147483647;
+  transform: translate(-50%, -50%) scale(2.5);
+  transform-origin: center center;
+  animation: zoomIn 0.3s ease;
 }
 
 .qrCodeEnlarged img {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
-  border: 2px solid #e0e0e0;
+  border-radius: 16px;
+  border: 2px solid var(--border-color-strong);
   object-fit: contain;
-  background: white;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  box-shadow: var(--shadow-glass);
 }
 
 .qrCode img {
   width: 100%;
   height: 100%;
-  border-radius: 8px;
-  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  border: 2px solid var(--border-color);
   object-fit: contain;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s ease;
 }
 
 .qrCodeWrapper:hover .qrCode img {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-glass);
 }
 
 .tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: 8px;
-  padding: 6px 12px;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  border-radius: 6px;
-  font-size: 12px;
+  position: fixed;
+  top: calc(50vh - 150px);
+  left: 50vw;
+  transform: translate(-50%, 0);
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1a202c;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.3);
+  z-index: 2147483647;
+  animation: slideDown 0.3s ease;
 }
 
-.qrCodeWrapper:hover .tooltip {
-  opacity: 1;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tooltip {
+    background: rgba(45, 55, 72, 0.95);
+    color: #f7fafc;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+[data-theme='dark'] .tooltip {
+  background: rgba(45, 55, 72, 0.95);
+  color: #f7fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .loading {
@@ -106,6 +114,60 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
+  color: var(--text-tertiary);
   font-size: 12px;
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(2.5);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    top: calc(50vh - 140px);
+  }
+  to {
+    opacity: 1;
+    top: calc(50vh - 150px);
+  }
+}
+
+@media (max-width: 768px) {
+  .qrCode {
+    width: 64px;
+    height: 64px;
+  }
+
+  .qrCodeEnlarged {
+    transform: translate(-50%, -50%) scale(2);
+    width: 64px;
+    height: 64px;
+  }
+
+  .tooltip {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
 }

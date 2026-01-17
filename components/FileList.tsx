@@ -83,6 +83,7 @@ function FileDownloadButton({
   onDownload: (file: FileMetadata) => void;
 }) {
   const [isDownloaded, setIsDownloaded] = useState(false);
+  const [localSavedPath, setLocalSavedPath] = useState<string | null>(null);
 
   useEffect(() => {
     // 检查文件是否已下载
@@ -146,9 +147,9 @@ function FileDownloadButton({
   const isError = downloadState?.status === 'error';
   const progress = downloadState?.progress || 0;
   const showDownloaded = isCompleted || isDownloaded;
-  const savedPath = downloadState?.savedPath;
+  const savedPath = localSavedPath || downloadState?.savedPath;
 
-  const handleShowPath = async () => {
+  const handleSaveToLocal = async () => {
     try {
       const { getFile, saveFileWithPicker } = await import('@/lib/client/file-handler');
       const downloadedFile = await getFile(file.id);
@@ -157,94 +158,20 @@ function FileDownloadButton({
         const blob = new Blob([downloadedFile], { type: downloadedFile.type || file.type });
         
         // 使用 File System Access API 让用户选择保存位置
-        // 这样用户可以看到文件保存的路径
-        if ('showSaveFilePicker' in window) {
-          try {
-            // 根据文件类型确定扩展名
-            const getFileExtension = (filename: string, mimeType?: string): string => {
-              const lastDot = filename.lastIndexOf('.');
-              if (lastDot > 0) {
-                return filename.substring(lastDot);
-              }
-              // 如果没有扩展名，根据 MIME 类型推断
-              if (mimeType) {
-                const mimeToExt: Record<string, string> = {
-                  'image/jpeg': '.jpg',
-                  'image/png': '.png',
-                  'image/gif': '.gif',
-                  'application/pdf': '.pdf',
-                  'text/plain': '.txt',
-                  'application/json': '.json',
-                };
-                return mimeToExt[mimeType] || '';
-              }
-              return '';
-            };
-
-            const extension = getFileExtension(file.name, downloadedFile.type || file.type);
-            const pickerOptions: any = {
-              suggestedName: file.name,
-            };
-
-            // 如果有扩展名，设置文件类型
-            if (extension) {
-              const mimeType = downloadedFile.type || file.type || 'application/octet-stream';
-              pickerOptions.types = [{
-                description: '文件',
-                accept: {
-                  [mimeType]: [extension],
-                },
-              }];
-            }
-
-            // @ts-ignore
-            const fileHandle = await window.showSaveFilePicker(pickerOptions);
-            
-            // 写入文件
-            const writable = await fileHandle.createWritable();
-            await writable.write(blob);
-            await writable.close();
-            
-            // 获取文件路径（如果可能）
-            // 注意：File System Access API 不直接提供路径，但用户已经选择了位置
-            // 我们可以显示文件名和提示
-            const fileName = fileHandle.name;
-            // 尝试获取目录句柄（如果支持）
-            try {
-              // @ts-ignore
-              if (fileHandle.getParent) {
-                // @ts-ignore
-                const parentHandle = await fileHandle.getParent();
-                setSavedPath(`${parentHandle.name || '已选择文件夹'}/${fileName}`);
-              } else {
-                setSavedPath(fileName);
-              }
-            } catch {
-              setSavedPath(fileName);
-            }
-            
-            // 5秒后清除路径显示
-            setTimeout(() => {
-              setSavedPath(null);
-            }, 5000);
-          } catch (error: any) {
-            if (error.name !== 'AbortError') {
-              console.error('Error saving file:', error);
-            }
-          }
-        } else {
-          // 浏览器不支持 File System Access API，使用普通下载
-          const { downloadBlob } = await import('@/lib/client/file-handler');
-          downloadBlob(blob, file.name);
-          // 显示提示信息
-          setSavedPath('已下载到默认下载文件夹');
+        const savedPath = await saveFileWithPicker(blob, file.name, downloadedFile.type || file.type);
+        
+        if (savedPath) {
+          setLocalSavedPath(savedPath);
+          // 5秒后清除路径显示
           setTimeout(() => {
-            setSavedPath(null);
+            setLocalSavedPath(null);
           }, 5000);
         }
+      } else {
+        console.error('File not found in IndexedDB');
       }
     } catch (error) {
-      console.error('Error showing file path:', error);
+      console.error('Error saving file to local:', error);
     }
   };
 
@@ -274,6 +201,7 @@ function FileDownloadButton({
           <span className={styles.downloadedBadge}>✓ 已下载</span>
           {savedPath ? (
             <div className={styles.pathInfo}>
+              <span className={styles.pathText}>已保存本地</span>
               <span className={styles.pathLabel}>保存位置：</span>
               <span className={styles.pathText} title={savedPath}>{savedPath}</span>
             </div>
@@ -281,6 +209,16 @@ function FileDownloadButton({
             <div className={styles.pathInfo}>
               <span className={styles.pathText}>已保存到浏览器本地存储</span>
             </div>
+          )}
+          {!savedPath && (
+            <button
+              onClick={handleSaveToLocal}
+              className={styles.saveButton}
+              type="button"
+              title="从本地存储取出并保存到文件系统"
+            >
+              保存到本地
+            </button>
           )}
         </div>
       )}

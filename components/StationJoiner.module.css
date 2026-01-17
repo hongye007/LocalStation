@@ -1,95 +1,182 @@
 .container {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: var(--bg-glass);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: var(--shadow-glass);
   max-width: 500px;
   margin: 0 auto;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.container:hover {
+  background: var(--bg-glass-hover);
+  border-color: var(--border-color-strong);
 }
 
 .container h2 {
-  margin-bottom: 20px;
-  color: #333;
+  margin-bottom: 24px;
+  color: var(--text-primary);
   text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .input {
-  padding: 12px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 16px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
 }
 
 .input:focus {
-  border-color: #667eea;
+  border-color: var(--accent-primary);
+  background: var(--bg-glass-hover);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  outline: none;
 }
 
 .buttons {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 4px;
 }
 
 .button {
   flex: 1;
-  padding: 12px 24px;
-  background: #667eea;
-  color: white;
-  border-radius: 8px;
-  font-size: 16px;
+  padding: 14px 24px;
+  background: var(--accent-primary);
+  color: var(--text-inverse);
+  border-radius: 12px;
+  font-size: 15px;
   font-weight: 600;
-  transition: background 0.2s;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .button:hover {
-  background: #5568d3;
+  background: var(--accent-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.button:active {
+  transform: translateY(0);
 }
 
 .scanButton {
-  background: #48bb78;
+  background: var(--accent-success);
+  box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
 }
 
 .scanButton:hover {
-  background: #38a169;
+  background: var(--accent-success-hover);
+  box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
 }
 
 .qrReader {
-  margin-top: 20px;
-  border-radius: 8px;
+  margin-top: 24px;
+  border-radius: 16px;
   overflow: hidden;
+  background: var(--bg-card);
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
 }
 
 .error {
-  margin-top: 12px;
-  padding: 12px;
-  background: #fed7d7;
-  color: #c53030;
-  border-radius: 8px;
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(229, 62, 62, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 62, 62, 0.3);
+  color: var(--accent-danger);
+  border-radius: 12px;
   text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .errorHint {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #fc8181;
+  border-top: 1px solid rgba(229, 62, 62, 0.2);
   font-size: 13px;
 }
 
 .errorHint p {
   margin-bottom: 8px;
   font-weight: 600;
+  color: var(--accent-danger);
 }
 
 .errorHint ul {
   margin: 0;
   padding-left: 20px;
+  color: var(--text-secondary);
 }
 
 .errorHint li {
   margin: 4px 0;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .container h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form {
+    gap: 12px;
+  }
+
+  .input {
+    padding: 14px 16px;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  .buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .button {
+    width: 100%;
+    padding: 14px 24px;
+  }
+
+  .qrReader {
+    margin-top: 20px;
+  }
+
+  .error {
+    padding: 14px;
+    font-size: 13px;
+  }
 }

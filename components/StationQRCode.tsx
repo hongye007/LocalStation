@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { generateQRCode, generateStationQRData } from '@/lib/qrcode';
 import styles from './StationQRCode.module.css';
 
@@ -10,6 +11,12 @@ interface StationQRCodeProps {
 
 export default function StationQRCode({ stationId }: StationQRCodeProps) {
   const [qrCode, setQrCode] = useState<string | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (stationId) {
@@ -44,15 +51,25 @@ export default function StationQRCode({ stationId }: StationQRCodeProps) {
 
   return (
     <div className={styles.container}>
-      <div className={styles.qrCodeWrapper}>
+      <div
+        className={styles.qrCodeWrapper}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         <div className={styles.qrCode}>
           <img src={qrCode} alt="Station QR Code" />
         </div>
-        <div className={styles.qrCodeEnlarged}>
-          <img src={qrCode} alt="Station QR Code Enlarged" />
-        </div>
-        <div className={styles.tooltip}>扫描二维码加入此 Station</div>
       </div>
+      {mounted && isHovered && createPortal(
+        <>
+          <div className={styles.backdrop} />
+          <div className={styles.qrCodeEnlarged}>
+            <img src={qrCode} alt="Station QR Code Enlarged" />
+          </div>
+          <div className={styles.tooltip}>扫描二维码加入此 Station</div>
+        </>,
+        document.body
+      )}
     </div>
   );
 }

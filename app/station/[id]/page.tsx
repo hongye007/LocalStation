@@ -9,6 +9,7 @@ import DeviceList from '@/components/DeviceList';
 import FileList from '@/components/FileList';
 import FileShare from '@/components/FileShare';
 import StationQRCode from '@/components/StationQRCode';
+import ThemeToggle from '@/components/ThemeToggle';
 import styles from './page.module.css';
 
 export default function StationPage() {
@@ -196,9 +197,12 @@ export default function StationPage() {
           </div>
           <StationQRCode stationId={stationId} />
         </div>
-        <button onClick={handleLeave} className={styles.leaveButton}>
-          离开 Station
-        </button>
+        <div className={styles.headerRight}>
+          <ThemeToggle />
+          <button onClick={handleLeave} className={styles.leaveButton}>
+            离开 Station
+          </button>
+        </div>
       </div>
 
       <div className={styles.content}>
@@ -206,7 +210,7 @@ export default function StationPage() {
           <DeviceList devices={devices} currentDeviceId={deviceId} />
           <FileShare deviceId={deviceId} onFileShared={shareFile} />
         </div>
-        
+
         <div className={styles.rightColumn}>
           <FileList
             files={files}

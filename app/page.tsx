@@ -6,6 +6,7 @@ import { signalingClient } from '@/lib/client/signaling-client';
 import { getServerUrl } from '@/lib/network';
 import StationCreator from '@/components/StationCreator';
 import StationJoiner from '@/components/StationJoiner';
+import ThemeToggle from '@/components/ThemeToggle';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -47,11 +48,14 @@ export default function Home() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h1>LocalStation</h1>
-        <p>局域网 P2P 文件分享系统</p>
+      <div className={styles.headerRow}>
+        <div className={styles.header}>
+          <h1>LocalStation</h1>
+          <p>局域网 P2P 文件分享系统</p>
+        </div>
+        <ThemeToggle />
       </div>
-      
+
       <div className={styles.content}>
         <StationCreator onStationCreated={handleStationCreated} />
         <div className={styles.divider}>
