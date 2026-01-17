@@ -210,38 +210,39 @@ export class WebRTCClient {
         }
       } else if (expectingBinary && currentFileId) {
         // 二进制数据（文件 chunk）
-        const fileData = this.fileChunks.get(currentFileId);
+        const fileId = currentFileId; // 保存到局部变量
+        const fileData = this.fileChunks.get(fileId);
         if (fileData) {
           // 检查是否有文件句柄（流式写入）
-          const writable = this.downloadFileHandles.get(currentFileId);
+          const writable = this.downloadFileHandles.get(fileId);
           if (writable) {
             // 直接写入到文件句柄
             writable.write(event.data).then(() => {
               fileData.received++;
-              
+
               // 更新下载进度
               const progress = (fileData.received / fileData.totalChunks) * 100;
-              const callback = this.downloadProgressCallbacks.get(currentFileId);
+              const callback = this.downloadProgressCallbacks.get(fileId);
               if (callback) {
                 callback(progress);
               }
-              
+
               // 如果所有数据都已接收，关闭文件句柄
               if (fileData.received === fileData.totalChunks) {
                 writable.close().then(() => {
-                  this.downloadFileHandles.delete(currentFileId);
+                  this.downloadFileHandles.delete(fileId);
                   // 通知下载完成
-                  const progressCallback = this.downloadProgressCallbacks.get(currentFileId);
+                  const progressCallback = this.downloadProgressCallbacks.get(fileId);
                   if (progressCallback) {
                     progressCallback(100);
                   }
-                  
+
                   // 通知元数据回调
-                  const metadataCallback = this.downloadMetadataCallbacks.get(currentFileId);
+                  const metadataCallback = this.downloadMetadataCallbacks.get(fileId);
                   if (metadataCallback && currentFileName) {
                     // 创建文件元数据
                     const metadata: FileMetadata = {
-                      id: currentFileId,
+                      id: fileId,
                       name: currentFileName,
                       size: fileData.chunks.reduce((sum, chunk) => sum + (chunk ? chunk.byteLength : 0), 0),
                       type: 'application/octet-stream',
@@ -252,11 +253,11 @@ export class WebRTCClient {
                     const emptyFile = new File([], currentFileName);
                     metadataCallback(metadata, emptyFile);
                   }
-                  
+
                   // 清理
-                  this.fileChunks.delete(currentFileId);
-                  this.downloadProgressCallbacks.delete(currentFileId);
-                  this.downloadMetadataCallbacks.delete(currentFileId);
+                  this.fileChunks.delete(fileId);
+                  this.downloadProgressCallbacks.delete(fileId);
+                  this.downloadMetadataCallbacks.delete(fileId);
                 }).catch((error) => {
                   console.error('Error closing file handle:', error);
                 });
@@ -268,10 +269,10 @@ export class WebRTCClient {
               if (emptyIndex >= 0) {
                 fileData.chunks[emptyIndex] = event.data;
                 fileData.received++;
-                
+
                 // 更新下载进度
                 const progress = (fileData.received / fileData.totalChunks) * 100;
-                const callback = this.downloadProgressCallbacks.get(currentFileId);
+                const callback = this.downloadProgressCallbacks.get(fileId);
                 if (callback) {
                   callback(progress);
                 }
@@ -283,10 +284,10 @@ export class WebRTCClient {
             if (emptyIndex >= 0) {
               fileData.chunks[emptyIndex] = event.data;
               fileData.received++;
-              
+
               // 更新下载进度
               const progress = (fileData.received / fileData.totalChunks) * 100;
-              const callback = this.downloadProgressCallbacks.get(currentFileId);
+              const callback = this.downloadProgressCallbacks.get(fileId);
               if (callback) {
                 callback(progress);
               }

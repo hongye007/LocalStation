@@ -10,6 +10,7 @@
 - 🔄 **P2P 传输**: 使用 WebRTC DataChannel 进行点对点文件传输
 - 💓 **心跳检测**: 自动检测设备状态，离线设备自动移除
 - 📷 **二维码**: 支持二维码创建和扫描加入 Station
+- 🎨 **主题切换**: 支持亮色/暗色/跟随系统三种主题模式
 
 ## 技术栈
 
@@ -28,7 +29,7 @@
 npm install
 ```
 
-### 启动开发服务器
+#### 启动开发服务器
 
 ```bash
 npm run dev
@@ -37,12 +38,14 @@ npm run dev
 或者使用自定义服务器（推荐，支持 WebSocket）：
 
 ```bash
-node server.js
+npm run dev
+# 或
+tsx server.ts
 ```
 
 服务器将在 `http://localhost:3000` 启动。
 
-### 构建生产版本
+#### 构建生产版本
 
 ```bash
 npm run build

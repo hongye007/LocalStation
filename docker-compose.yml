@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  localstation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: localstation
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - localstation-network
+    # 如果需要持久化数据，可以添加 volumes
+    # volumes:
+    #   - ./data:/app/data
+
+networks:
+  localstation-network:
+    driver: bridge

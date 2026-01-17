@@ -500,7 +500,7 @@ export function useStation() {
             peer.connection.addEventListener('connectionstatechange', onConnectionStateChange);
             
             // 如果连接已经建立，检查数据通道状态
-            if (peer.connection.connectionState === 'connected' && dataChannel.readyState === 'open') {
+            if (peer.connection.connectionState === 'connected' && (dataChannel as any).readyState === 'open') {
               cleanup();
               resolve(undefined);
               return;
@@ -530,6 +530,7 @@ export function useStation() {
       devices: [],
       files: [],
       connected: false,
+      downloadStates: new Map(),
     });
   }, []);
 
