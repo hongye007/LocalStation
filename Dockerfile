@@ -49,5 +49,5 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-# 启动应用
-CMD ["node", "server.ts"]
+# 启动应用 (使用 tsx 来运行 TypeScript)
+CMD ["npx", "tsx", "server.ts"]
