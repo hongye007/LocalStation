@@ -101,6 +101,26 @@ npm start
 - 设备离线后会自动从 Station 中移除
 - 建议在同一局域网内使用以获得最佳性能
 
+## TURN 服务器配置（可选）
+
+在复杂网络环境下（如企业防火墙、对称型 NAT），可能需要配置 TURN 服务器以确保 WebRTC 连接成功。
+
+### 快速配置
+
+1. **使用第三方服务**（如 Metered.ca）：
+   ```bash
+   # 在 docker-compose.yml 中添加环境变量
+   - TURN_SERVER_URL=turn:openrelay.metered.ca:80
+   - TURN_USERNAME=your-username
+   - TURN_CREDENTIAL=your-credential
+   ```
+
+2. **自建 coturn 服务器**：
+   - 查看 `TURN_SETUP.md` 获取详细配置指南
+   - 使用 `docker-compose.turn.yml` 一键部署
+
+详细配置说明请参考 [TURN_SETUP.md](./TURN_SETUP.md)
+
 ## 许可证
 
 MIT

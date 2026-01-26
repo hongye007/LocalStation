@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # LocalStation 应用
+  localstation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: localstation
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      # 设置外部访问地址（替换为你的实际 IP 或域名）
+      - EXTERNAL_URL=http://localhost:3000
+      # TURN 服务器配置（如果使用 coturn）
+      - TURN_SERVER_URL=turn:coturn:3478
+      - TURN_USERNAME=localstation
+      - TURN_CREDENTIAL=your-secure-password
+    restart: unless-stopped
+    depends_on:
+      - coturn
+    networks:
+      - localstation-network
+
+  # coturn TURN 服务器
+  coturn:
+    image: coturn/coturn:latest
+    container_name: coturn
+    ports:
+      - "3478:3478/udp"  # TURN/STUN UDP
+      - "3478:3478/tcp"  # TURN/STUN TCP
+      - "49152-65535:49152-65535/udp"  # 中继端口范围
+    environment:
+      - TURN_USERNAME=localstation
+      - TURN_PASSWORD=your-secure-password
+      - EXTERNAL_IP=YOUR_PUBLIC_IP  # 替换为你的公网 IP
+    volumes:
+      - ./coturn.conf:/etc/turnserver.conf:ro
+    restart: unless-stopped
+    networks:
+      - localstation-network
+    command: ["-c", "/etc/turnserver.conf"]
+
+networks:
+  localstation-network:
+    driver: bridge

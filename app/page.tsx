@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signalingClient } from '@/lib/client/signaling-client';
 import { getServerUrl } from '@/lib/network';
+import { loadICEServerConfig } from '@/lib/webrtc-config';
 import StationCreator from '@/components/StationCreator';
 import StationJoiner from '@/components/StationJoiner';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -15,9 +16,12 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // 连接到信令服务器
-    const serverUrl = getServerUrl();
-    signalingClient.connect(serverUrl).then(() => {
+    // 加载 WebRTC ICE 服务器配置（包括 TURN 服务器）
+    loadICEServerConfig().then(() => {
+      // 连接到信令服务器
+      const serverUrl = getServerUrl();
+      return signalingClient.connect(serverUrl);
+    }).then(() => {
       setConnected(true);
     }).catch((error) => {
       console.error('Failed to connect:', error);

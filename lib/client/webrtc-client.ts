@@ -1,5 +1,6 @@
 import { FileTransferMessage, FileMetadata } from '@/types';
 import { readFileAsBuffer, downloadBlob, saveFile } from './file-handler';
+import { getICEServers } from '@/lib/webrtc-config';
 
 const CHUNK_SIZE = 64 * 1024; // 64KB chunks
 
@@ -24,9 +25,7 @@ export class WebRTCClient {
    */
   async createConnection(targetDeviceId: string): Promise<RTCDataChannel> {
     const connection = new RTCPeerConnection({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-      ],
+      iceServers: getICEServers(),
     });
 
     const dataChannel = connection.createDataChannel('fileTransfer', {
@@ -53,9 +52,7 @@ export class WebRTCClient {
    */
   async acceptConnection(targetDeviceId: string, offer: RTCSessionDescriptionInit): Promise<RTCSessionDescriptionInit> {
     const connection = new RTCPeerConnection({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-      ],
+      iceServers: getICEServers(),
     });
 
     const peer: WebRTCPeer = {

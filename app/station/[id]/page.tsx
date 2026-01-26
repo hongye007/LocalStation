@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useStation } from '@/hooks/useStation';
 import { signalingClient } from '@/lib/client/signaling-client';
 import { getServerUrl } from '@/lib/network';
+import { loadICEServerConfig } from '@/lib/webrtc-config';
 import DeviceList from '@/components/DeviceList';
 import FileList from '@/components/FileList';
 import FileShare from '@/components/FileShare';
@@ -61,8 +62,11 @@ export default function StationPage() {
   // 确保 WebSocket 连接
   useEffect(() => {
     if (!signalingClient.isConnected()) {
-      const serverUrl = getServerUrl();
-      signalingClient.connect(serverUrl).then(() => {
+      // 先加载 WebRTC 配置
+      loadICEServerConfig().then(() => {
+        const serverUrl = getServerUrl();
+        return signalingClient.connect(serverUrl);
+      }).then(() => {
         // 等待一小段时间确保 socket 完全就绪
         setTimeout(() => {
           setWsConnected(true);

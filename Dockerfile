@@ -36,6 +36,7 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/server.ts ./
 COPY --from=builder /app/lib ./lib
+COPY --from=builder /app/types ./types
 COPY --from=builder /app/package.json ./
 COPY --from=deps /app/node_modules ./node_modules
 
